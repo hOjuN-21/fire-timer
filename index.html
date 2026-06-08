@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>제2회 여수공장 소방기술경연대회 타이머</title>
+  
+<script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+    
+    :root {
+      --fluorescent-green: #0FFF50; /* 매우 밝은 네온 그린 */
+    }
+
+    /* 디지털 느낌의 폰트 설정 */
+    .digital-font {
+      font-family: 'Share Tech Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    
+    /* 네온 레드 발광 효과 (메인 타이머용) */
+    .glow-red {
+      text-shadow: 0 0 20px rgba(239, 68, 68, 0.8), 
+                   0 0 40px rgba(239, 68, 68, 0.5);
+    }
+
+    /* 네온 그린 발광 효과 (경연 보드 기록용) */
+    .glow-green {
+      text-shadow: 0 0 20px rgba(15, 255, 80, 0.8),
+                   0 0 40px rgba(15, 255, 80, 0.5);
+    }
+
+    /* 초록형광색 텍스트 클래스 */
+    .text-fluorescent-green {
+      color: var(--fluorescent-green);
+    }
+
+    /* 전광판 배경 텍스처 */
+    .led-bg {
+      background-color: #000;
+      background-image: radial-gradient(rgba(20, 20, 20, 0.8) 2px, transparent 2px);
+      background-size: 6px 6px;
+    }
+
+    /* 타이머 컨테이너 최적화 */
+    .timer-box {
+      background-color: #050505;
+      border: 2px solid #111;
+      box-shadow: inset 0 0 80px rgba(0,0,0,1);
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 60px 20px;
+      min-height: 250px;
+    }
+
+    @media (min-width: 1024px) {
+      .timer-box {
+        min-height: 400px;
+        padding: 80px 40px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-black text-zinc-100 min-h-screen flex flex-col justify-between p-4 md:p-8 select-none led-bg">
+
+  
+<header class="w-full max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4 border-b border-zinc-800 pb-6">
+    <div class="flex items-center gap-3">
+      <div class="bg-red-600 p-1.5 rounded-md animate-pulse">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+      </div>
+      <h1 class="text-2xl md:text-3xl font-black text-zinc-300 tracking-tighter">제2회 여수공장 소방기술경연대회</h1>
+    </div>
+
+    
+<div class="flex bg-zinc-900 p-1 rounded-xl border border-zinc-800">
+      <button id="tab-stopwatch" onclick="switchMode('stopwatch')" class="px-5 py-2 text-sm font-bold rounded-lg transition bg-red-600 text-white shadow-lg">스톱워치 (UP)</button>
+      <button id="tab-timer" onclick="switchMode('timer')" class="px-5 py-2 text-sm font-bold rounded-lg transition text-zinc-500 hover:text-zinc-300">타이머 (DOWN)</button>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <button onclick="toggleSound()" class="p-2.5 bg-zinc-900 hover:bg-zinc-800 rounded-xl text-zinc-500 transition" id="btn-sound">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" id="sound-icon">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+        </svg>
+      </button>
+      <button onclick="toggleFullscreen()" class="p-2.5 bg-zinc-900 hover:bg-zinc-800 rounded-xl text-zinc-500 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 0h-4m4 0l-5 5" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  
+<main class="flex-grow flex flex-col justify-center items-center w-full max-w-7xl mx-auto">
+    
+    <div class="w-full flex flex-col items-center">
+      
+<div class="timer-box rounded-[40px] relative overflow-hidden">
+        <div id="time-display" class="digital-font text-red-600 glow-red text-[13vw] md:text-[11vw] lg:text-[10rem] xl:text-[11.5rem] font-bold tracking-tight text-center leading-none">
+          00:00:00:00
+        </div>
+      </div>
+      
+      <div id="status-badge" class="mt-6 px-4 py-1.5 bg-zinc-900 text-zinc-500 rounded-full text-sm font-bold tracking-widest uppercase border border-zinc-800">
+        READY
+      </div>
+    </div>
+
+    
+<div id="competition-board" class="mt-10 w-full max-w-5xl bg-zinc-950 p-6 rounded-3xl border border-zinc-900 shadow-2xl">
+      <div class="flex justify-between items-center mb-6 border-b border-zinc-900 pb-4">
+        <h3 class="text-sm font-black text-zinc-400 flex items-center gap-2">
+          <span class="w-2 h-2 bg-red-600 rounded-full"></span> 실시간 구간 기록 현황
+        </h3>
+        <button onclick="copyAllRecords()" class="text-xs font-bold bg-zinc-900 hover:bg-zinc-800 text-zinc-400 px-4 py-2 rounded-xl border border-zinc-800 transition">기록 복사</button>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        
+<div class="bg-black/50 p-4 rounded-2xl border border-zinc-900 flex flex-col gap-3">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-black text-zinc-600">제1경연</span>
+            <span class="text-[10px] text-fluorescent-green glow-green font-bold bg-lime-950/70 px-2 py-0.5 rounded">환자구조</span>
+          </div>
+          <div id="record-1" class="digital-font text-2xl lg:text-3xl font-bold text-zinc-800 text-center py-2">--:--:--:--</div>
+          <button onclick="saveCompetitionRecord(1)" class="w-full py-2.5 bg-zinc-900 hover:bg-lime-900/40 hover:text-fluorescent-green text-zinc-500 text-xs font-black rounded-xl border border-zinc-800 transition">기록하기</button>
+        </div>
+        
+<div class="bg-black/50 p-4 rounded-2xl border border-zinc-900 flex flex-col gap-3">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-black text-zinc-600">제2경연</span>
+            <span class="text-[10px] text-fluorescent-green glow-green font-bold bg-lime-950/70 px-2 py-0.5 rounded">응급처치</span>
+          </div>
+          <div id="record-2" class="digital-font text-2xl lg:text-3xl font-bold text-zinc-800 text-center py-2">--:--:--:--</div>
+          <button onclick="saveCompetitionRecord(2)" class="w-full py-2.5 bg-zinc-900 hover:bg-lime-900/40 hover:text-fluorescent-green text-zinc-500 text-xs font-black rounded-xl border border-zinc-800 transition">기록하기</button>
+        </div>
+        
+<div class="bg-black/50 p-4 rounded-2xl border border-zinc-900 flex flex-col gap-3">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-black text-zinc-600">제3경연</span>
+            <span class="text-[10px] text-fluorescent-green glow-green font-bold bg-lime-950/70 px-2 py-0.5 rounded">보호복 착용</span>
+          </div>
+          <div id="record-3" class="digital-font text-2xl lg:text-3xl font-bold text-zinc-800 text-center py-2">--:--:--:--</div>
+          <button onclick="saveCompetitionRecord(3)" class="w-full py-2.5 bg-zinc-900 hover:bg-lime-900/40 hover:text-fluorescent-green text-zinc-500 text-xs font-black rounded-xl border border-zinc-800 transition">기록하기</button>
+        </div>
+        
+<div class="bg-black/50 p-4 rounded-2xl border border-zinc-900 flex flex-col gap-3">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-black text-zinc-600">제4경연</span>
+            <span class="text-[10px] text-fluorescent-green glow-green font-bold bg-lime-950/70 px-2 py-0.5 rounded">화재진압</span>
+          </div>
+          <div id="record-4" class="digital-font text-2xl lg:text-3xl font-bold text-zinc-800 text-center py-2">--:--:--:--</div>
+          <button onclick="saveCompetitionRecord(4)" class="w-full py-2.5 bg-zinc-900 hover:bg-lime-900/40 hover:text-fluorescent-green text-zinc-500 text-xs font-black rounded-xl border border-zinc-800 transition">기록하기</button>
+        </div>
+      </div>
+    </div>
+
+    
+<div id="countdown-setup" class="hidden mt-6 w-full max-w-md bg-zinc-950 p-4 rounded-2xl border border-zinc-900">
+      <div class="grid grid-cols-4 gap-2">
+        <button onclick="addTime(10)" class="bg-zinc-900 py-2 rounded-lg text-xs font-bold text-zinc-400">+10초</button>
+        <button onclick="addTime(60)" class="bg-zinc-900 py-2 rounded-lg text-xs font-bold text-zinc-400">+1분</button>
+        <button onclick="addTime(300)" class="bg-zinc-900 py-2 rounded-lg text-xs font-bold text-zinc-400">+5분</button>
+        <button onclick="clearTime()" class="bg-red-900/20 py-2 rounded-lg text-xs font-bold text-red-500">초기화</button>
+      </div>
+    </div>
+  </main>
+
+  
+<footer class="w-full max-w-4xl mx-auto py-8">
+    <div class="flex flex-col sm:flex-row justify-center items-center gap-6">
+      <button onclick="resetTimer()" class="w-full sm:w-44 py-5 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 rounded-2xl text-xl font-black transition border border-zinc-800 shadow-xl">RESET</button>
+      <button id="btn-start" onclick="toggleStartStop()" class="w-full sm:w-80 py-6 bg-red-600 hover:bg-red-500 text-white rounded-2xl text-3xl font-black transition shadow-[0_0_50px_rgba(220,38,38,0.3)]">START</button>
+      <button onclick="stopTimer()" class="w-full sm:w-44 py-5 bg-zinc-900 hover:bg-zinc-800 text-red-500 rounded-2xl text-xl font-black transition border border-zinc-800 shadow-xl">STOP</button>
+    </div>
+  </footer>
+
+  <script>
+    let currentMode = 'stopwatch', isRunning = false, isMuted = false;
+    let startTime = 0, elapsedTime = 0, timerDuration = 0, intervalId = null;
+    let audioCtx = null;
+    const records = {1:null, 2:null, 3:null, 4:null};
+
+    const timeDisplay = document.getElementById('time-display');
+    const statusBadge = document.getElementById('status-badge');
+    const btnStart = document.getElementById('btn-start');
+
+    function switchMode(mode) {
+      if (isRunning) return alert('진행 중인 타이머를 멈춘 후 변경해주세요.');
+      currentMode = mode;
+      resetTimer();
+      document.getElementById('tab-stopwatch').className = mode === 'stopwatch' ? "px-5 py-2 text-sm font-bold rounded-lg transition bg-red-600 text-white shadow-lg" : "px-5 py-2 text-sm font-bold rounded-lg transition text-zinc-500 hover:text-zinc-300";
+      document.getElementById('tab-timer').className = mode === 'timer' ? "px-5 py-2 text-sm font-bold rounded-lg transition bg-red-600 text-white shadow-lg" : "px-5 py-2 text-sm font-bold rounded-lg transition text-zinc-500 hover:text-zinc-300";
+      document.getElementById('countdown-setup').classList.toggle('hidden', mode === 'stopwatch');
+      statusBadge.textContent = mode === 'stopwatch' ? 'STOPWATCH READY' : 'TIMER READY';
+    }
+
+    function formatTime(ms) {
+      if (ms < 0) ms = 0;
+      const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), s = Math.floor((ms % 60000) / 1000), cs = Math.floor((ms % 1000) / 10);
+      return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}:${String(cs).padStart(2,'0')}`;
+    }
+
+    function updateDisplay() {
+      let ms = currentMode === 'stopwatch' ? elapsedTime : timerDuration - elapsedTime;
+      if (ms <= 0 && currentMode === 'timer') { ms = 0; stopTimer(); playAlarm(); statusBadge.textContent = 'FINISH'; }
+      timeDisplay.textContent = formatTime(ms);
+    }
+
+    function toggleStartStop() { isRunning ? stopTimer() : startTimer(); }
+
+    function startTimer() {
+      if (isRunning || (currentMode === 'timer' && timerDuration === 0)) return;
+      isRunning = true;
+      startTime = Date.now() - elapsedTime;
+      intervalId = setInterval(() => { elapsedTime = Date.now() - startTime; updateDisplay(); }, 10);
+      btnStart.textContent = "PAUSE";
+      btnStart.classList.replace('bg-red-600', 'bg-zinc-800');
+      statusBadge.textContent = 'RUNNING';
+      playBeep(880, 0.1);
+    }
+
+    function stopTimer() {
+      if (!isRunning) return;
+      isRunning = false;
+      clearInterval(intervalId);
+      btnStart.textContent = "START";
+      btnStart.classList.replace('bg-zinc-800', 'bg-red-600');
+      statusBadge.textContent = 'PAUSED';
+      playBeep(440, 0.1);
+    }
+
+    function resetTimer() {
+      stopTimer();
+      elapsedTime = 0;
+      updateDisplay();
+      for(let i=1; i<=4; i++) {
+        records[i] = null;
+        const el = document.getElementById(`record-${i}`);
+        el.textContent = '--:--:--:--';
+        el.className = "digital-font text-2xl lg:text-3xl font-bold text-zinc-800 text-center py-2";
+      }
+      statusBadge.textContent = 'READY';
+    }
+
+    function saveCompetitionRecord(id) {
+      if (currentMode !== 'stopwatch') return;
+      const t = formatTime(elapsedTime);
+      records[id] = t;
+      const el = document.getElementById(`record-${id}`);
+      el.textContent = t;
+      el.className = "digital-font text-2xl lg:text-3xl font-bold text-fluorescent-green glow-green text-center py-2 animate-pulse";
+      playBeep(1000, 0.1);
+    }
+
+    function playBeep(f, d) {
+      if (isMuted) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      o.frequency.value = f; g.gain.value = 0.1;
+      o.start(); g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + d);
+      o.stop(audioCtx.currentTime + d);
+    }
+
+    function playAlarm() {
+      for(let i=0; i<3; i++) setTimeout(() => playBeep(1200, 0.2), i*300);
+    }
+
+    function toggleSound() {
+      isMuted = !isMuted;
+      document.getElementById('sound-icon').innerHTML = isMuted ? 
+        `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />` : 
+        `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />`;
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+
+    function addTime(s) { if(!isRunning) { timerDuration += s * 1000; updateDisplay(); } }
+    function clearTime() { if(!isRunning) { timerDuration = 0; updateDisplay(); } }
+
+    function copyAllRecords() {
+      let txt = `[소방기술경연대회 기록]\n1경연(환자구조): ${records[1]||'--'}\n2경연(응급처치): ${records[2]||'--'}\n3경연(보호복착용): ${records[3]||'--'}\n4경연(화재진압): ${records[4]||'--'}`;
+      const el = document.createElement('textarea'); el.value = txt; document.body.appendChild(el);
+      el.select(); document.execCommand('copy'); document.body.removeChild(el);
+      alert('기록이 복사되었습니다.');
+    }
+  </script>
+</body>
+</html>
